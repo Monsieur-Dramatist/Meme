@@ -3,18 +3,26 @@ using DataAccessLayer;
 using Ninject;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MemeApp.ConsoleApp
 {
     internal class Program
     {
-        /// <summary>Общий экземпляр бизнес-логики.</summary>
-        static Logic logic;
+        private readonly Logic bl;
+
+        /// <summary>
+        /// Конструктор консольного приложения. Принимает бизнес-логику (DI).
+        /// </summary>
+        public Program(Logic logic)
+        {
+            bl = logic;
+        }
 
         /// <summary>
         /// Возвращает текст главного меню для вывода в консоль.
         /// </summary>
-        static string ShowMainMenu()
+        string ShowMainMenu()
         {
             string mainMenuText = "Главное меню:" +
                     "\n1. Добавить новый мем" + 
@@ -27,8 +35,10 @@ namespace MemeApp.ConsoleApp
             return mainMenuText;
         }
 
-        /// <summary>Ждёт нажатия Enter и очищает консоль.</summary>
-        static void Stop()
+        /// <summary>
+        /// Ждёт нажатия Enter и очищает консоль.
+        /// </summary>
+        void Stop()
         {
             Console.WriteLine("Нажмите Enter для продолжения");
             Console.ReadLine();
@@ -39,7 +49,7 @@ namespace MemeApp.ConsoleApp
         /// Считывает номер пункта меню в диапазоне [min, max].
         /// Повторяет ввод, пока не будет получено корректное число.
         /// </summary>
-        static int ReadMenuChoice(int min, int max, string text = "Введите номер пункта: ")
+        int ReadMenuChoice(int min, int max, string text = "Введите номер пункта: ")
         {
             while (true)
             {
@@ -58,7 +68,7 @@ namespace MemeApp.ConsoleApp
         /// <summary>
         /// Считывает целое число. Повторяет запрос при ошибке ввода.
         /// </summary>
-        static int ReadInt(string text)
+        int ReadInt(string text)
         {
             while (true)
             {
@@ -75,7 +85,7 @@ namespace MemeApp.ConsoleApp
         /// <summary>
         /// Считывает булево значение: 1 — да, 0 — нет.
         /// </summary>
-        static bool ReadBool(string text)
+        bool ReadBool(string text)
         {
             while (true)
             {
@@ -93,9 +103,9 @@ namespace MemeApp.ConsoleApp
         /// Предлагает пользователю выбрать категорию из списка,
         /// полученного через <see cref="Logic.GetCategoryNames"/>.
         /// </summary>
-        static string AskCategory()
+        string AskCategory()
         {
-            var categories = logic.GetCategoryNames();
+            var categories = bl.GetCategoryNames();
 
             Console.WriteLine("Выберите категорию:");
             for (int i = 0; i < categories.Count; i++)
@@ -111,13 +121,27 @@ namespace MemeApp.ConsoleApp
         /// <see cref="Logic"/> и выводит результат.
         /// </summary>
         static void Main(string[] args)
-        {
-            // 1. Создаем ядро Ninject и получаем наш единственный экземпляр логики
-            IKernel ninjectKernel = new StandardKernel(new SimpleConfigModule());
-            logic = ninjectKernel.Get<Logic>();
 
-            // Теперь вызываем метод у инициализированной переменной
-            logic.InitializeDatabase();
+        {
+            IKernel ninjectKernel = new StandardKernel(new SimpleConfigModule());
+            Logic logic = ninjectKernel.Get<Logic>();
+
+            Program app = new Program(logic); // Передаем логику в конструктор
+            app.Run(); // Запускаем основной цикл
+        }
+
+        /// <summary>
+        /// Запускает основной цикл работы консольного приложения, инициализирует базу данных мемами, если она пуста
+        /// </summary>
+        public void Run()
+        {
+            if (!bl.GetAllMemes().Any())
+            {
+                bl.AddMeme("НЕвеселый", "АИС", true, out _);
+                bl.AddMeme("ТЕРПИ", "Университет", true, out _);
+                bl.AddMeme("Чиловый парень", "Жизнь", true, out _);
+                bl.AddMeme("Синий чебупель", "Преподы", true, out _);
+            }
             bool isMenuActive = true;
 
             while (isMenuActive)
@@ -135,7 +159,7 @@ namespace MemeApp.ConsoleApp
                         string categoryForAdd = AskCategory();
                         bool isActualForAdd = ReadBool("Мем актуален?");
 
-                        if (logic.AddMeme(name, categoryForAdd, isActualForAdd, out string errorInAdd))
+                        if (bl.AddMeme(name, categoryForAdd, isActualForAdd, out string errorInAdd))
                         {
                             Console.WriteLine("Мем успешно добавлен");
                         }
@@ -148,7 +172,7 @@ namespace MemeApp.ConsoleApp
                     case 2:
                         Console.WriteLine("Удаление мема");
                         Console.WriteLine("\nВсе мемы:");
-                        var memes = logic.GetAllMemes();
+                        var memes = bl.GetAllMemes();
                         string table = ConsoleTableFormatter.FormatTable(memes);
                         Console.WriteLine(table);
 
@@ -158,7 +182,7 @@ namespace MemeApp.ConsoleApp
                             Console.WriteLine("Вы выбрали выйти в главное меню");
                             break;
                         }
-                        if (logic.DeleteMeme(deleteMenuChoice, out string errorInDelete))
+                        if (bl.DeleteMeme(deleteMenuChoice, out string errorInDelete))
                         {
                             Console.WriteLine("Мем успешно удалён");
                         }
@@ -172,7 +196,7 @@ namespace MemeApp.ConsoleApp
                         Console.WriteLine("Изменение мема");
                         Console.WriteLine("\nВсе мемы:");
                         // Заново получаем актуальную таблицу для изменения
-                        var memesForUpdate = logic.GetAllMemes();
+                        var memesForUpdate = bl.GetAllMemes();
                         Console.WriteLine(ConsoleTableFormatter.FormatTable(memesForUpdate));
 
                         int updateId = ReadInt("Введите id мема для его изменения или 0, чтобы выйти в меню:");
@@ -188,7 +212,7 @@ namespace MemeApp.ConsoleApp
                         string newCategory = AskCategory();
                         bool newIsActual = ReadBool("Мем актуален?");
 
-                        if (logic.UpdateMeme(updateId, newName, newCategory, newIsActual, out string errorInUpdate))
+                        if (bl.UpdateMeme(updateId, newName, newCategory, newIsActual, out string errorInUpdate))
                         {
                             Console.WriteLine("Мем успешно изменён");
                         }
@@ -200,7 +224,7 @@ namespace MemeApp.ConsoleApp
 
                     case 4:
                         Console.WriteLine("Актуальные мемы:");
-                        var actualMemes = logic.GetMemes(onlyActual: true);
+                        var actualMemes = bl.GetMemes(onlyActual: true);
                         if (actualMemes.Count == 0)
                         {
                             Console.WriteLine("Актуальных мемов нет.");
@@ -216,13 +240,13 @@ namespace MemeApp.ConsoleApp
 
                     case 5:
                         Console.WriteLine("Список всех мемов");
-                        var allMemes = logic.GetAllMemes();
+                        var allMemes = bl.GetAllMemes();
                         Console.WriteLine(ConsoleTableFormatter.FormatTable(allMemes));
                         break;
 
                     case 6:
                         Console.WriteLine("Гистограмма распределения мемов по категориям:");
-                        Dictionary<string, int> gisto = logic.GetCategoryDistribution();
+                        Dictionary<string, int> gisto = bl.GetCategoryDistribution();
                         if (gisto.Count == 0)
                         {
                             Console.WriteLine("Нет мемов");

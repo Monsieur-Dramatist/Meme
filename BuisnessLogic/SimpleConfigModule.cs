@@ -1,4 +1,5 @@
 ﻿using DataAccessLayer;
+using MemeApp.Model;
 using Microsoft.EntityFrameworkCore;
 using Ninject.Modules;
 using System;
@@ -10,8 +11,15 @@ using System.Threading.Tasks;
 
 namespace BuisnessLogic
 {
+    /// <summary>
+    /// Модуль конфигурации Ninject для внедрения зависимостей.
+    /// Связывает интерфейсы с их конкретными реализациями (принцип D).
+    /// </summary>
     public class SimpleConfigModule:NinjectModule
     {
+        /// <summary>
+        /// Настраивает привязки (Bind) для контекста БД и репозитория
+        /// </summary>
         public override void Load()
         {
             Bind<DbContextOptions<AppDbContext>>().ToMethod(context =>
@@ -22,7 +30,7 @@ namespace BuisnessLogic
             }).InSingletonScope();
 
             Bind<AppDbContext>().ToSelf().InSingletonScope();
-            Bind<IRepository>().To<EntityRepository>().InSingletonScope();
+            Bind<IRepository<Meme>>().To<EntityRepository>().InSingletonScope();
         }
     }
 }

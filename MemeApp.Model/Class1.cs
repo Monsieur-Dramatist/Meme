@@ -1,5 +1,8 @@
 ﻿namespace MemeApp.Model
 {
+    /// <summary>
+    /// это класс
+    /// </summary>
     public class Meme: IDomainObject
     {
         public int Id { get; set; }

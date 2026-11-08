@@ -27,6 +27,14 @@ namespace MemeApp.WinForms
             ninjectKernel = new StandardKernel(new SimpleConfigModule());
             bL = ninjectKernel.Get<Logic>();
 
+            if (!bL.GetAllMemes().Any())
+            {
+                bL.AddMeme("НЕвеселый", "АИС", true, out _);
+                bL.AddMeme("ТЕРПИ", "Университет", true, out _);
+                bL.AddMeme("Чиловый парень", "Жизнь", true, out _);
+                bL.AddMeme("Синий чебупель", "Преподы", true, out _);
+            }
+
             dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
 
             txtCategory.DataSource = bL.GetCategoryNames();
