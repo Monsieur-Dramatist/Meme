@@ -31,6 +31,7 @@ namespace BuisnessLogic
 
             Bind<AppDbContext>().ToSelf().InSingletonScope();
             Bind<IRepository<Meme>>().To<EntityRepository>().InSingletonScope();
+            Bind<ILogic>().To<Logic>().InSingletonScope();
         }
     }
 }

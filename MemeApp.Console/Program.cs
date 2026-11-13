@@ -9,12 +9,12 @@ namespace MemeApp.ConsoleApp
 {
     internal class Program
     {
-        private readonly Logic bl;
+        private readonly ILogic bl;
 
         /// <summary>
         /// Конструктор консольного приложения. Принимает бизнес-логику (DI).
         /// </summary>
-        public Program(Logic logic)
+        public Program(ILogic logic)
         {
             bl = logic;
         }
@@ -124,7 +124,7 @@ namespace MemeApp.ConsoleApp
 
         {
             IKernel ninjectKernel = new StandardKernel(new SimpleConfigModule());
-            Logic logic = ninjectKernel.Get<Logic>();
+            ILogic logic = ninjectKernel.Get<ILogic>();
 
             Program app = new Program(logic); // Передаем логику в конструктор
             app.Run(); // Запускаем основной цикл
