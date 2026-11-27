@@ -48,16 +48,15 @@ namespace BuisnessLogic
         public List<MemeDto> GetMemes(bool? onlyActual = null, string category = null);
 
         /// <summary>
-        /// Возвращает словарь «описание категории → количество мемов».
-        /// </summary>
-        /// <returns></returns>
-
-        /// <summary>
         /// Возвращает все мемы
         /// </summary>
         /// <returns></returns>
         public List<MemeDto> GetAllMemes();
 
+        /// <summary>
+        /// Возвращает словарь «описание категории → количество мемов».
+        /// </summary>
+        /// <returns></returns>
         public Dictionary<string, int> GetCategoryDistribution();
 
         /// <summary>

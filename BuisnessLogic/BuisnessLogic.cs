@@ -1,8 +1,9 @@
 ﻿using DataAccessLayer;
 using MemeApp.Model;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Shared;
 using System.Collections.Generic;
 using static BuisnessLogic.Logic;
-
 
 
 
@@ -11,7 +12,7 @@ namespace BuisnessLogic
     /// <summary>
     /// Класс-фасад бизнес-логики приложения. Делегирует выполнение операций соответствующим сервисам.
     /// </summary>
-    public partial class Logic : ILogic
+    public partial class Logic : ILogic, IAppModel
     {
         private readonly MemeReadAndFiltr _memeReadAndFiltr;
         private readonly MemeService _memeService;
@@ -26,7 +27,8 @@ namespace BuisnessLogic
             _memeReadAndFiltr = new MemeReadAndFiltr(repository);
             _memeService = new MemeService(repository);
             _memeStaticService = new MemeStaticService(repository);
-        }/// <summary>
+        }
+        /// <summary>
          /// Добавляет мем
          /// </summary>
          /// <param name="n"> имя </param>
