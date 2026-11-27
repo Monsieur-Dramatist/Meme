@@ -6,7 +6,7 @@ using MemeApp.Model;
 namespace Presenter
 {
     /// <summary>
-    /// Презентер, связывающий форму и логику
+    /// Презентер, связывающий форму и логику.
     /// </summary>
     public class MainPresenter
     {
