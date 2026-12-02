@@ -1,68 +1,75 @@
 ﻿using MemeApp.Model;
-
-
-
+using Shared;
+using System;
+using System.Collections.Generic;
 
 namespace BuisnessLogic
 {
     /// <summary>
-    /// Интерфейс бизнес логики
+    /// Интерфейс бизнес-логики приложения
     /// </summary>
     public interface ILogic
     {
         /// <summary>
-        /// Добавляет мем
+        /// Событие успешного выполнения операции
         /// </summary>
-        /// <param name="n"> имя </param>
-        /// <param name="c"> категория </param>
-        /// <param name="a"> актуальность </param>
-        /// <param name="e"> сообщение об ошибке </param>
-        /// <returns></returns>
-        public bool AddMeme(string n, string c, bool a, out string e);
+        event Action<string>? OperationSucceeded;
+
+        /// <summary>
+        /// Событие ошибки выполнения операции
+        /// </summary>
+        event Action<string>? OperationFailed;
+
+        /// <summary>
+        /// Событие изменения данных (для обновления View)
+        /// </summary>
+        event Action? DataChanged;
+
+        /// <summary>
+        /// Добавляет новый мем
+        /// </summary>
+        /// <param name="meme">Объект DTO с данными нового мема.</param>
+        /// <returns>true, если мем успешно добавлен.</returns>
+        bool AddMeme(MemeDto meme);
 
         /// <summary>
         /// Обновляет мем
         /// </summary>
-        /// <param name="id"> айди </param>
-        /// <param name="n"> имя </param>
-        /// <param name="c"> категория </param>
-        /// <param name="a"> актуальность </param>
-        /// <param name="e"> сообщение об ошибке </param>
-        /// <returns></returns>
-        public bool UpdateMeme(int id, string n, string c, bool a, out string e);
+        /// <param name="meme">Объект DTO с обновленными данными мема (Id должен быть задан).</param>
+        /// <returns>true, если мем успешно обновлён.</returns>
+        bool UpdateMeme(MemeDto meme);
 
         /// <summary>
-        /// Удаляет мем
+        /// Удаляет мем по айди
         /// </summary>
-        /// <param name="id"> айди </param>
-        /// <param name="e"> сообщение об ошибке </param>
-        /// <returns></returns>
-        public bool DeleteMeme(int id, out string e);
+        /// <param name="id">Идентификатор мема.</param>
+        /// <returns>true, если мем успешно удалён.</returns>
+        bool DeleteMeme(int id);
 
         /// <summary>
-        /// Возвращает все мемы
+        /// Возвращает список мемов с необязательными фильтрами.
         /// </summary>
-        /// <param name="onlyActual"> только актуальные </param>
-        /// <param name="category"> категория </param>
-        /// <returns></returns>
-        public List<MemeDto> GetMemes(bool? onlyActual = null, string category = null);
+        /// <param name="onlyActual">Если true — возвращает только актуальные мемы.</param>
+        /// <param name="category">Название категории для фильтрации (null — без фильтра).</param>
+        /// <returns>Список DTO мемов.</returns>
+        List<MemeDto> GetMemes(bool? onlyActual = null, string category = null);
 
         /// <summary>
-        /// Возвращает все мемы
+        /// Возвращает список всех мемов
         /// </summary>
-        /// <returns></returns>
-        public List<MemeDto> GetAllMemes();
+        /// <returns>Список DTO мемов.</returns>
+        List<MemeDto> GetAllMemes();
 
         /// <summary>
-        /// Возвращает словарь «описание категории → количество мемов».
+        /// Возвращает словарь «описание категории количество мемов»
         /// </summary>
-        /// <returns></returns>
-        public Dictionary<string, int> GetCategoryDistribution();
+        /// <returns>Словарь распределения мемов по категориям.</returns>
+        Dictionary<string, int> GetCategoryDistribution();
 
         /// <summary>
-        /// Возвращает описание всех категорий
+        /// Возвращает список всех доступных категорий (описаний)
         /// </summary>
-        /// <returns></returns>
-        public List<string> GetCategoryNames();
+        /// <returns>Список строк-описаний категорий.</returns>
+        List<string> GetCategoryNames();
     }
 }

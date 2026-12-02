@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using MemeApp.Model;
 
 namespace Shared
 {
@@ -39,49 +38,20 @@ namespace Shared
         /// </summary>
         event Action? FilterCategoryRequested;
 
+        // Методы для получения данных от пользователя (Presenter <- View)
+        // Это решает проблему "что-то не так передаем"
+        MemeDto GetInputMemeData();
+        int GetSelectedMemeId();
+        string GetSelectedCategory();
 
-        /// <summary>
-        /// Отображает главное меню в консоли
-        /// </summary>
-        void ShowMenu();
 
-        /// <summary>
-        /// Отображает список мемов в виде таблицы
-        /// </summary>
-        /// <param name="memes">Список мемов для отображения.</param>
-        void ShowMemes(List<MemeDto> memes);
-
-        /// <summary>
-        /// Отображает сообщение пользователю.
-        /// </summary>
-        /// <param name="message">Текст сообщения.</param>
-        void ShowMessage(string message);
-
-        /// <summary>
-        /// Отображает гистограмму распределения мемов по категориям.
-        /// </summary>
-        /// <param name="gisto">Словарь с количеством мемов по категориям.</param>
+        // Методы обновления интерфейса (вызываются из Presenter)
+        // Методы для отрисовки (Presenter -> View)
+        void DisplayMemes(List<MemeDto> memes);
+        void DisplayCategories(List<string> categories);
         void ShowCategoryDistribution(Dictionary<string, int> gisto);
-
-
-        /// <summary>
-        /// Получает введенное название мема
-        /// </summary>
-        string InputName { get; }
-
-        /// <summary>
-        /// Получает введенную категорию
-        /// </summary>
-        string InputCategory { get; }
-
-        /// <summary>
-        /// Получает введенную актуальность
-        /// </summary>
-        bool InputIsActual { get; }
-
-        /// <summary>
-        /// Получает введенный идентификатор
-        /// </summary>
-        int InputId { get; }
+        void ShowMessage(string message);
+        void ShowError(string error);
+        void ClearInputs();
     }
 }

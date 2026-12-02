@@ -10,13 +10,17 @@ using static BuisnessLogic.Logic;
 namespace BuisnessLogic
 {
     /// <summary>
-    /// Класс-фасад бизнес-логики приложения. Делегирует выполнение операций соответствующим сервисам.
+    /// Класс-фасад бизнес-логики приложения. Делегирует выполнение операций соответствующим сервисам
     /// </summary>
-    public partial class Logic : ILogic, IAppModel
+    public partial class Logic : ILogic
     {
         private readonly MemeReadAndFiltr _memeReadAndFiltr;
         private readonly MemeService _memeService;
         private readonly MemeStaticService _memeStaticService;
+
+        public event Action<string>? OperationSucceeded;
+        public event Action<string>? OperationFailed;
+        public event Action? DataChanged;
 
         /// <summary>
         /// Инициализирует класс бизнес-логики и создает внутренние сервисы.
@@ -24,64 +28,80 @@ namespace BuisnessLogic
         /// <param name="repository">Репозиторий для работы с БД.</param>
         public Logic(IRepository<Meme> repository)
         {
+            if (repository == null)
+                throw new ArgumentNullException(nameof(repository));
+            _memeService = new MemeService(repository, msg => OperationFailed?.Invoke(msg));
             _memeReadAndFiltr = new MemeReadAndFiltr(repository);
-            _memeService = new MemeService(repository);
             _memeStaticService = new MemeStaticService(repository);
         }
-        /// <summary>
-         /// Добавляет мем
-         /// </summary>
-         /// <param name="n"> имя </param>
-         /// <param name="c"> категория </param>
-         /// <param name="a"> актуальность </param>
-         /// <param name="e"> сообщение об ошибке </param>
-         /// <returns></returns>
-        public bool AddMeme(string n, string c, bool a, out string e) => _memeService.AddMeme(n, c, a, out e);
+
 
         /// <summary>
-        /// Обновляет мем
+        /// Добавляет новый мем
         /// </summary>
-        /// <param name="id"> айди </param>
-        /// <param name="n"> имя </param>
-        /// <param name="c"> категория </param>
-        /// <param name="a"> актуальность </param>
-        /// <param name="e"> сообщение об ошибке </param>
-        /// <returns></returns>
-        public bool UpdateMeme(int id, string n, string c, bool a, out string e) => _memeService.UpdateMeme(id, n, c, a, out e);
+        /// <param name="meme">DTO нового мема</param>
+        /// <returns>true, если мем добавлен</returns>
+        public bool AddMeme(MemeDto meme)
+        {
+            bool result = _memeService.AddMeme(meme);
+            if (result)
+            {
+                OperationSucceeded?.Invoke("Мем добавлен");
+                DataChanged?.Invoke();
+            }
+            return result;
+        }
 
         /// <summary>
-        /// Удаляет мем
+        /// Обновляет существующий мем
         /// </summary>
-        /// <param name="id"> айди </param>
-        /// <param name="e"> сообщение об ошибке </param>
-        /// <returns></returns>
-        public bool DeleteMeme(int id, out string e) => _memeService.DeleteMeme(id, out e);
+        /// <param name="meme">DTO с обновленными данными мема</param>
+        /// <returns>true, если мем успешно обновлён</returns>
+        public bool UpdateMeme(MemeDto meme)
+        {
+            bool result = _memeService.UpdateMeme(meme);
+            if (result)
+            {
+                OperationSucceeded?.Invoke("Мем обновлён");
+                DataChanged?.Invoke();
+            }
+            return result;
+        }
 
         /// <summary>
-        /// Возвращает мемы c необязательными фильтрами
+        /// Удаляет мем по айди
         /// </summary>
-        /// <param name="onlyActual"> только актуальные </param>
-        /// <param name="category"> категория </param>
-        /// <returns></returns>
+        /// <param name="id">айди мема</param>
+        /// <returns>true, если мем успешно удалён</returns>
+        public bool DeleteMeme(int id)
+        {
+            bool result = _memeService.DeleteMeme(id);
+            if (result)
+            {
+                OperationSucceeded?.Invoke("Мем удалён");
+                DataChanged?.Invoke();
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Возвращает мемы с необязательными фильтрами
+        /// </summary>
         public List<MemeDto> GetMemes(bool? onlyActual = null, string category = null) => _memeReadAndFiltr.GetMemes(onlyActual, category);
 
         /// <summary>
         /// Возвращает все мемы
         /// </summary>
-        /// <returns></returns>
         public List<MemeDto> GetAllMemes() => _memeReadAndFiltr.GetAllMemes();
 
         /// <summary>
-        /// Возвращает словарь «описание категории → количество мемов».
+        /// Возвращает словарь «описание категории - количество мемов»
         /// </summary>
-        /// <returns></returns>
         public Dictionary<string, int> GetCategoryDistribution() => _memeStaticService.GetCategoryDistribution();
 
         /// <summary>
         /// Возвращает описание всех категорий
         /// </summary>
-        /// <returns></returns>
         public List<string> GetCategoryNames() => _memeStaticService.GetCategoryNames();
-
     }
 }

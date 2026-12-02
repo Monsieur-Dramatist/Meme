@@ -1,57 +1,54 @@
 ﻿using DataAccessLayer;
 using MemeApp.Model;
-
-
-
+using Shared;
+using System;
 
 namespace BuisnessLogic
 {
-public partial class Logic
+    public partial class Logic
     {
         public class MemeService
         {
             private readonly IRepository<Meme> repository;
-            public MemeService(IRepository<Meme> repository)
+            private readonly Action<string> _onError;
+
+            public MemeService(IRepository<Meme> repository, Action<string> onError)
             {
                 this.repository = repository;
+                _onError = onError;
             }
 
             /// <summary>
             /// Добавляет новый мем. Проверяет, что название и категория заданы,
-            /// и что категория существует.
+            /// и что категория существует
             /// </summary>
-            /// <param name="name">Название мема.</param>
-            /// <param name="category">Название категории (описание).</param>
-            /// <param name="isActual">Актуален ли мем.</param>
-            /// <param name="error">Сообщение об ошибке, если добавление не удалось.</param>
-            /// <returns>true, если мем добавлен.</returns>
-            public bool AddMeme(string name, string category, bool isActual, out string error) //создать
+            /// <param name="dto">DTO с данными нового мема</param>
+            /// <returns>true, если мем добавлен</returns>
+            public bool AddMeme(MemeDto dto)
             {
-                error = null;
-
-                if (string.IsNullOrWhiteSpace(name))
+                if (string.IsNullOrWhiteSpace(dto.Name))
                 {
-                    error = "Название не может быть пустым";
+                    _onError?.Invoke("Название не может быть пустым");
                     return false;
                 }
 
-                if (string.IsNullOrWhiteSpace(category))
+                if (string.IsNullOrWhiteSpace(dto.Category))
                 {
-                    error = "Выберите категорию";
+                    _onError?.Invoke("Выберите категорию");
                     return false;
                 }
 
-                if (!EnumHelper.TryParseByDescription<Category>(category, out var enumCategory))
+                if (!EnumHelper.TryParseByDescription<Category>(dto.Category, out var enumCategory))
                 {
-                    error = $"Неизвестная категория: {category}";
+                    _onError?.Invoke($"Неизвестная категория: {dto.Category}");
                     return false;
                 }
 
-                Meme newMeme = new Meme
+                var newMeme = new Meme
                 {
-                    Name = name.Trim(),
+                    Name = dto.Name.Trim(),
                     Category = enumCategory,
-                    IsActual = isActual
+                    IsActual = dto.IsActual
                 };
 
                 try
@@ -61,47 +58,42 @@ public partial class Logic
                 }
                 catch (Exception ex)
                 {
-                    error = $"Ошибка БД: {ex.Message}";
+                    _onError?.Invoke($"Ошибка БД: {ex.Message}");
                     return false;
                 }
             }
 
             /// <summary>
             /// Изменяет данные существующего мема. Проверяет, что мем
-            /// существует, что название не пустое и что категория известна.
+            /// существует, что название не пустое и что категория известна
             /// </summary>
-            /// <param name="id">Идентификатор изменяемого мема.</param>
-            /// <param name="newName">Новое название.</param>
-            /// <param name="newCategory">Новая категория (описание).</param>
-            /// <param name="newIsActual">Новая актуальность.</param>
-            /// <param name="error">Сообщение об ошибке, если изменение не удалось.</param>
-            /// <returns>true, если мем изменён.</returns>
-            public bool UpdateMeme(int id, string newName, string newCategory, bool newIsActual, out string error) //Обновление
+            /// <param name="dto">DTO с обновленными данными мема</param>
+            /// <returns>true, если мем изменён</returns>
+            public bool UpdateMeme(MemeDto dto)
             {
-                error = null;
-
-                Meme meme = repository.ReadById(id);
+                var meme = repository.ReadById(dto.Id);
                 if (meme == null)
                 {
-                    error = "Мем не найден";
+                    _onError?.Invoke("Мем не найден");
                     return false;
                 }
 
-                if (string.IsNullOrWhiteSpace(newName))
+                if (string.IsNullOrWhiteSpace(dto.Name))
                 {
-                    error = "Название не может быть пустым";
+                    _onError?.Invoke("Название не может быть пустым");
                     return false;
                 }
 
-                if (!EnumHelper.TryParseByDescription<Category>(newCategory, out var enumCategory))
+                if (!EnumHelper.TryParseByDescription<Category>(dto.Category, out var enumCategory))
                 {
-                    error = $"Неизвестная категория: {newCategory}";
+                    _onError?.Invoke($"Неизвестная категория: {dto.Category}");
                     return false;
                 }
 
-                meme.Name = newName.Trim();
+                meme.Name = dto.Name.Trim();
                 meme.Category = enumCategory;
-                meme.IsActual = newIsActual;
+                meme.IsActual = dto.IsActual;
+
                 try
                 {
                     repository.Update(meme);
@@ -109,21 +101,18 @@ public partial class Logic
                 }
                 catch (Exception ex)
                 {
-                    error = $"Ошибка БД: {ex.Message}";
+                    _onError?.Invoke($"Ошибка БД: {ex.Message}");
                     return false;
                 }
             }
 
             /// <summary>
-            /// Удаляет мем по идентификатору.
+            /// Удаляет мем по айди
             /// </summary>
-            /// <param name="id">Идентификатор мема.</param>
-            /// <param name="error">Сообщение об ошибке, если мем не найден.</param>
-            /// <returns>true, если мем удалён.</returns>
-            public bool DeleteMeme(int id, out string error) //удаление
+            /// <param name="id">айди мема</param>
+            /// <returns>true, если мем удалён</returns>
+            public bool DeleteMeme(int id)
             {
-                error = null;
-
                 try
                 {
                     repository.Delete(id);
@@ -131,7 +120,7 @@ public partial class Logic
                 }
                 catch (Exception ex)
                 {
-                    error = $"Ошибка БД: {ex.Message}";
+                    _onError?.Invoke($"Ошибка БД: {ex.Message}");
                     return false;
                 }
             }

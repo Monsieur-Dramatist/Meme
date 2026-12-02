@@ -5,11 +5,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Shared;
 
 namespace MemeApp.ConsoleApp
 {
     public static class ConsoleTableFormatter
     {
+        /// <summary>
+        /// Формирует строку с таблицей мемов
+        /// </summary>
+        /// <param name="memes">Список DTO мемов</param>
+        /// <returns>Отформатированная строка таблицы</returns>
         public static string FormatTable(List<MemeDto> memes)
         {
             if (memes == null || memes.Count == 0)

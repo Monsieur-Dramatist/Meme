@@ -1,33 +1,30 @@
 ﻿using BuisnessLogic;
-using DataAccessLayer;
 using Ninject;
 using Shared;
 using System.Windows.Forms;
-using static System.Net.Mime.MediaTypeNames;
+using MemeApp.WinForms;
 
 namespace Presenter
 {
     internal static class Program
     {
+        /// <summary>
+        /// Инициализирует зависимости (Ninject), создает Презентер и запускает цикл обработки сообщений WinForms
+        /// </summary>
         [STAThread]
         static void Main()
         {
-            System.Windows.Forms.Application.EnableVisualStyles();
-            System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(false);
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
 
-            // 1. Создаем контейнер Ninject
             IKernel kernel = new StandardKernel(new SimpleConfigModule());
 
-            // 2. Получаем логику (Model)
             ILogic logic = kernel.Get<ILogic>();
-            IAppModel model = (IAppModel)logic;
 
-            // 3. Создаем форму и презентер
-            var form = new MemeApp.WinForms.Form1();
-            var presenter = new MainPresenter((IView)form, model);
+            var form = new Form1(); 
+            var presenter = new MainPresenter(form, logic);
 
-            // 4. Запускаем
-            System.Windows.Forms.Application.Run(form);
+            Application.Run(form);
         }
     }
 }

@@ -1,5 +1,7 @@
-﻿using System.ComponentModel;
+﻿using System;
+using System.ComponentModel;
 using System.Reflection;
+using System.Collections.Generic;
 
 /// <summary>
 /// Вспомогательный статический класс для работы с атрибутом
