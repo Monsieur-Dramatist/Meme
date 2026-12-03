@@ -122,7 +122,6 @@
             button1.TabIndex = 7;
             button1.Text = "Добавить мем";
             button1.UseVisualStyleBackColor = true;
-
             // 
             // button2
             // 
@@ -134,7 +133,6 @@
             button2.TabIndex = 8;
             button2.Text = "Удалить мем";
             button2.UseVisualStyleBackColor = true;
-
             // 
             // button3
             // 
@@ -146,7 +144,6 @@
             button3.TabIndex = 9;
             button3.Text = "Актуальные";
             button3.UseVisualStyleBackColor = true;
-
             // 
             // button4
             // 
@@ -158,7 +155,6 @@
             button4.TabIndex = 10;
             button4.Text = "По категориям";
             button4.UseVisualStyleBackColor = true;
-
             // 
             // pictureBox1
             // 
@@ -168,7 +164,6 @@
             pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBox1.TabIndex = 11;
             pictureBox1.TabStop = false;
-            pictureBox1.Click += pictureBox1_Click;
             // 
             // button5
             // 
@@ -180,7 +175,6 @@
             button5.TabIndex = 12;
             button5.Text = "Изменить мем";
             button5.UseVisualStyleBackColor = true;
-
             // 
             // txtCategory
             // 

@@ -1,201 +1,113 @@
 using MemeApp.Model;
-
 using Shared;
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace MemeApp.WinForms
 {
     /// <summary>
-    /// Оконное представление (View) для работы с мемами.
-    /// Реализует интерфейс IView для взаимодействия с Presenter.
+    /// Оконное представление для работы с мемами. Отвечает только за отображение данных и сбор ввода от пользователя
     /// </summary>
     public partial class Form1 : Form, IView
     {
         /// <summary>
-        /// Конструктор формы. Подписывает элементы управления на генерацию событий
+        /// Событие: форма загружена и готова к работе
+        /// </summary>
+        public event Action? Loaded;
+
+        /// <summary>
+        /// Событие: пользователь запросил добавление мема
+        /// </summary>
+        public event Action? AddMemeRequested;
+
+        /// <summary>
+        /// Событие: пользователь запросил удаление мема
+        /// </summary>
+        public event Action? DeleteMemeRequested;
+
+        /// <summary>
+        /// Событие: пользователь запросил обновление мема
+        /// </summary>
+        public event Action? UpdateMemeRequested;
+
+        /// <summary>
+        /// Событие: пользователь запросил фильтр по актуальности
+        /// </summary>
+        public event Action? FilterActualRequested;
+
+        /// <summary>
+        /// Событие: пользователь запросил фильтр по категории
+        /// </summary>
+        public event Action? FilterCategoryRequested;
+
+        /// <summary>
+        /// Конструктор формы. Подписывает элементы управления на генерацию событий и связывает их с логикой Презентера
         /// </summary>
         public Form1()
         {
             InitializeComponent();
 
-            button1.Click += Button1_Click;
-            button5.Click += Button5_Click;
-            button2.Click += Button2_Click;
-            button3.Click += Button3_Click;
-            button4.Click += Button4_Click;
-            this.Load += Form1_Load;
-        }
+            // Подписка на события кнопок
+            button1.Click += (s, e) => AddMemeRequested?.Invoke();
+            button5.Click += (s, e) => UpdateMemeRequested?.Invoke();
+            button2.Click += (s, e) => DeleteMemeRequested?.Invoke();
+            button3.Click += (s, e) => FilterActualRequested?.Invoke();
+            button4.Click += (s, e) => FilterCategoryRequested?.Invoke();
 
-        event Action? IView.AddMemeRequested
-        {
-            add
-            {
-                throw new NotImplementedException();
-            }
+            // Событие загрузки формы
+            this.Load += (s, e) => Loaded?.Invoke();
 
-            remove
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        event Action? IView.DeleteMemeRequested
-        {
-            add
-            {
-                throw new NotImplementedException();
-            }
-
-            remove
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        event Action? IView.UpdateMemeRequested
-        {
-            add
-            {
-                throw new NotImplementedException();
-            }
-
-            remove
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        event Action? IView.FilterActualRequested
-        {
-            add
-            {
-                throw new NotImplementedException();
-            }
-
-            remove
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        event Action? IView.FilterCategoryRequested
-        {
-            add
-            {
-                throw new NotImplementedException();
-            }
-
-            remove
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-
-        /// <summary>
-        /// Генерирует событие добавления мема
-        /// </summary>
-        private void Button1_Click(object sender, EventArgs e)
-        {
-            AddMemeClicked?.Invoke();
+            // Подписка на выбор строки в таблице (для отображения картинки)
+            dataGridView1.SelectionChanged += DataGridView1_SelectionChanged;
         }
 
         /// <summary>
-        /// Генерирует событие обновления мема
+        /// Собирает данные из полей ввода и возвращает их в виде DTO
         /// </summary>
-        private void Button5_Click(object sender, EventArgs e)
+        /// <returns>Объект MemeDto с введенными данными.</returns>
+        public MemeDto GetInputMemeData()
         {
-            UpdateMemeClicked?.Invoke();
-        }
-
-        /// <summary>
-        /// Генерирует событие удаления мема
-        /// </summary>
-        private void Button2_Click(object sender, EventArgs e)
-        {
-            DeleteMemeClicked?.Invoke();
-        }
-
-        /// <summary>
-        /// Генерирует событие фильтрации по актуальности
-        /// </summary>
-        private void Button3_Click(object sender, EventArgs e)
-        {
-            FilterActualClicked?.Invoke();
-        }
-
-        /// <summary>
-        /// Генерирует событие фильтрации по категории
-        /// </summary>
-        private void Button4_Click(object sender, EventArgs e)
-        {
-            FilterCategoryClicked?.Invoke();
-        }
-
-        /// <summary>
-        /// Генерирует событие загрузки формы
-        /// </summary>
-        private void Form1_Load(object sender, EventArgs e)
-        {
-            Loaded?.Invoke();
-        }
-
-
-        /// <summary>
-        /// Получает название мема из текстового поля
-        /// </summary>
-        public string MemeName => txtTitle.Text;
-
-        /// <summary>
-        /// Получает выбранную категорию из выпадающего списка
-        /// </summary>
-        public string MemeCategory => txtCategory.Text;
-
-        /// <summary>
-        /// Получает значение чекбокса актуальности
-        /// </summary>
-        public bool IsActual => chkActual.Checked;
-
-        /// <summary>
-        /// Получает идентификатор выбранного в таблице мема
-        /// </summary>
-        /// <summary>Получает идентификатор выбранного в таблице мема.</summary>
-        public int SelectedMemeId
-        {
-            get
+            return new MemeDto
             {
-                // Если ни одна строка не выбрана, возвращаем 0
-                if (dataGridView1.SelectedRows.Count == 0)
-                {
-                    return 0;
-                }
+                // ID здесь не устанавливаем (оставляем 0). 
+                // При обновлении ID берется из выделенной строки через GetSelectedMemeId().
+                Name = txtTitle.Text,
+                Category = txtCategory.Text,
+                IsActual = chkActual.Checked
+            };
+        }
 
-                // Берем выбранную строку, достаем из нее объект мема и возвращаем его ID
+        /// <summary>
+        /// Возвращает идентификатор мема, выбранного в таблице
+        /// </summary>
+        /// <returns>ID мема или 0, если ничего не выбрано.</returns>
+        public int GetSelectedMemeId()
+        {
+            if (dataGridView1.SelectedRows.Count > 0)
+            {
                 var selectedMeme = (MemeDto)dataGridView1.SelectedRows[0].DataBoundItem;
                 return selectedMeme.Id;
             }
+            return 0;
         }
 
-        string IView.InputName => throw new NotImplementedException();
+        /// <summary>
+        /// Возвращает выбранную пользователем категорию
+        /// </summary>
+        /// <returns>Строка с названием категории.</returns>
+        public string GetSelectedCategory()
+        {
+            return txtCategory.Text;
+        }
 
-        string IView.InputCategory => throw new NotImplementedException();
 
-        bool IView.InputIsActual => throw new NotImplementedException();
-
-        int IView.InputId => throw new NotImplementedException();
-
-        public event Action AddMemeClicked;
-        public event Action UpdateMemeClicked;
-        public event Action DeleteMemeClicked;
-        public event Action FilterActualClicked;
-        public event Action FilterCategoryClicked;
-        public event Action Loaded;
 
         /// <summary>
-        /// Отображает список мемов в таблице.
+        /// Отображает список мемов в таблице
         /// </summary>
+        /// <param name="memes">Список DTO мемов</param>
         public void DisplayMemes(List<MemeDto> memes)
         {
             dataGridView1.DataSource = null;
@@ -203,15 +115,24 @@ namespace MemeApp.WinForms
         }
 
         /// <summary>
-        /// Заполняет выпадающий список доступными категориями.
+        /// Заполняет выпадающий список доступными категориями
         /// </summary>
+        /// <param name="categories">Список названий категорий</param>
         public void DisplayCategories(List<string> categories)
         {
             txtCategory.DataSource = categories;
         }
 
         /// <summary>
-        /// Показывает всплывающее сообщение пользователю.
+        /// Отображает статистику распределения мемов
+        /// </summary>
+        public void ShowCategoryDistribution(Dictionary<string, int> gisto)
+        {
+            // Пока не реализовано в UI, можно оставить пустым.
+        }
+
+        /// <summary>
+        /// Показывает информационное сообщение пользователю
         /// </summary>
         public void ShowMessage(string message)
         {
@@ -219,7 +140,15 @@ namespace MemeApp.WinForms
         }
 
         /// <summary>
-        /// Очищает поля ввода после успешного действия.
+        /// Показывает сообщение об ошибке пользователю
+        /// </summary>
+        public void ShowError(string error)
+        {
+            MessageBox.Show(error, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+        /// <summary>
+        /// Очищает поля ввода после успешного действия
         /// </summary>
         public void ClearInputs()
         {
@@ -228,115 +157,40 @@ namespace MemeApp.WinForms
         }
 
         /// <summary>
-        /// Обработчик выбора строки в таблице. Заполняет поля и загружает картинку.
+        /// Заполняет поля ввода и загружает соответствующую картинку мема.
         /// </summary>
-        private void dataGridView1_SelectionChanged(object sender, EventArgs e)
-        {
-            if (dataGridView1.SelectedRows.Count > 0)
-            {
-                var meme = (MemeDto)dataGridView1.SelectedRows[0].DataBoundItem;
-                txtTitle.Text = meme.Name;
-                txtCategory.Text = meme.Category;
-                chkActual.Checked = meme.IsActual;
-
-                string imagePath = System.IO.Path.Combine(Application.StartupPath, "Images", $"{meme.Name}.jpg");
-                if (System.IO.File.Exists(imagePath))
-                    LoadMemeImage(imagePath);
-                else
-                    ClearPictureBox();
-            }
-        }
-
-        /// <summary>
-        /// Загружает изображение из файла в PictureBox.
-        /// </summary>
-        private void LoadMemeImage(string path)
-        {
-            ClearPictureBox();
-            using (var stream = new System.IO.FileStream(path, System.IO.FileMode.Open, System.IO.FileAccess.Read))
-            {
-                pictureBox1.Image = Image.FromStream(stream);
-            }
-        }
-
-        /// <summary>
-        /// Очищает PictureBox и освобождает ресурсы изображения.
-        /// </summary>
-        private void ClearPictureBox()
-        {
-            if (pictureBox1.Image != null)
-            {
-                pictureBox1.Image.Dispose();
-                pictureBox1.Image = null;
-            }
-        }
-
-        /// <summary>
-        /// Обработчик клика по картинке. Открывает диалог выбора файла.
-        /// </summary>
-        private void pictureBox1_Click(object sender, EventArgs e)
+        private void DataGridView1_SelectionChanged(object sender, EventArgs e)
         {
             if (dataGridView1.SelectedRows.Count > 0)
             {
                 var selectedMeme = (MemeDto)dataGridView1.SelectedRows[0].DataBoundItem;
 
-                if (selectedMeme != null)
+                txtTitle.Text = selectedMeme.Name;
+                txtCategory.Text = selectedMeme.Category;
+                chkActual.Checked = selectedMeme.IsActual;
+
+
+                string imagePath = System.IO.Path.Combine(Application.StartupPath, "Images", $"{selectedMeme.Name}.jpg");
+
+                if (System.IO.File.Exists(imagePath))
                 {
-                    txtTitle.Text = selectedMeme.Name;
-                    txtCategory.Text = selectedMeme.Category;
-                    chkActual.Checked = selectedMeme.IsActual;
-
-                    string imagePath = System.IO.Path.Combine(Application.StartupPath, "Images", $"{selectedMeme.Name}.jpg");
-
-                    if (System.IO.File.Exists(imagePath))
+                    if (pictureBox1.Image != null)
                     {
-                        LoadMemeImage(imagePath);
+                        pictureBox1.Image.Dispose();
                     }
-                    else
+                    pictureBox1.Image = Image.FromFile(imagePath);
+                }
+                else
+                {
+
+                    if (pictureBox1.Image != null)
                     {
-                        ClearPictureBox();
+                        pictureBox1.Image.Dispose();
+                        pictureBox1.Image = null;
                     }
                 }
             }
         }
 
-        /// <summary>
-        /// Переименовывает файл картинки при изменении названия мема.
-        /// </summary>
-        private void RenameMemeImage(string oldName, string newName)
-        {
-            try
-            {
-                string imagesFolder = System.IO.Path.Combine(Application.StartupPath, "Images");
-                string oldPath = System.IO.Path.Combine(imagesFolder, $"{oldName}.jpg");
-                string newPath = System.IO.Path.Combine(imagesFolder, $"{newName}.jpg");
-
-                if (System.IO.File.Exists(oldPath))
-                {
-                    ClearPictureBox();
-
-                    System.IO.File.Move(oldPath, newPath, true);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Не удалось переименовать файл картинки: {ex.Message}", "Предупреждение", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-        }
-
-        void IView.ShowMenu()
-        {
-            throw new NotImplementedException();
-        }
-
-        void IView.ShowMemes(List<MemeDto> memes)
-        {
-            throw new NotImplementedException();
-        }
-
-        void IView.ShowCategoryDistribution(Dictionary<string, int> gisto)
-        {
-            throw new NotImplementedException();
-        }
     }
 }

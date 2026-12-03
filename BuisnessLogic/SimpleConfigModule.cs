@@ -8,6 +8,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using MemeApp.WPF;
 
 namespace BuisnessLogic
 {
@@ -32,6 +33,7 @@ namespace BuisnessLogic
             Bind<AppDbContext>().ToSelf().InSingletonScope();
             Bind<IRepository<Meme>>().To<EntityRepository>().InSingletonScope();
             Bind<ILogic>().To<Logic>().InSingletonScope();
+            Bind<ViewManager>().ToSelf().InSingletonScope();
         }
     }
 }
