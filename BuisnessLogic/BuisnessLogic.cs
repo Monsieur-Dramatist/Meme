@@ -47,7 +47,7 @@ namespace BuisnessLogic
             if (result)
             {
                 OperationSucceeded?.Invoke("Мем добавлен");
-                DataChanged?.Invoke();
+                DataChanged?.Invoke(GetMemes());
             }
             return result;
         }
@@ -63,7 +63,7 @@ namespace BuisnessLogic
             if (result)
             {
                 OperationSucceeded?.Invoke("Мем обновлён");
-                DataChanged?.Invoke();
+                DataChanged?.Invoke(GetMemes());
             }
             return result;
         }
@@ -79,7 +79,7 @@ namespace BuisnessLogic
             if (result)
             {
                 OperationSucceeded?.Invoke("Мем удалён");
-                DataChanged?.Invoke();
+                DataChanged?.Invoke(GetMemes());
             }
             return result;
         }

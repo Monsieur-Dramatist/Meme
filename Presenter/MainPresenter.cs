@@ -44,7 +44,12 @@ namespace Presenter
             // Подписка на события Logic (результаты работы бизнес-логики)
             _logic.OperationFailed += (error) => _view.ShowError(error);
             _logic.OperationSucceeded += (msg) => _view.ShowMessage(msg);
-            _logic.DataChanged += RefreshGrid; // Автоматическое обновление при изменении данных
+            _logic.DataChanged += OnDataChanged; // Автоматическое обновление при изменении данных
+        }
+
+        private void OnDataChanged(List<MemeDto> memes)
+        {
+            _view.DisplayMemes(memes);
         }
 
         /// <summary>
@@ -61,7 +66,7 @@ namespace Presenter
             }
 
             _view.DisplayCategories(_logic.GetCategoryNames());
-            RefreshGrid();
+            _view.DisplayMemes(_logic.GetMemes());
         }
 
         /// <summary>
@@ -121,9 +126,10 @@ namespace Presenter
         /// </summary>
         private void RefreshGrid()
         {
-            bool? filterActual = _showingOnlyActual ? true : (bool?)null;
-            var memes = _logic.GetMemes(onlyActual: filterActual, category: _currentCategory);
-            _view.DisplayMemes(memes);
+            _view.DisplayMemes(_logic.GetMemes(
+               onlyActual: _showingOnlyActual ? true : (bool?)null,
+               category: _currentCategory
+           ));
         }
     }
 }
