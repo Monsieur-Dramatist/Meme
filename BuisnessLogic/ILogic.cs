@@ -23,7 +23,7 @@ namespace BuisnessLogic
         /// <summary>
         /// Событие изменения данных (для обновления View)
         /// </summary>
-        event Action<List<MemeDto>>? DataChanged;
+        event Action? DataChanged;
 
         /// <summary>
         /// Добавляет новый мем

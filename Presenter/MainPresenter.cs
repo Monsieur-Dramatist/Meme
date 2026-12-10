@@ -17,10 +17,10 @@ namespace Presenter
         private string? _currentCategory = null;
 
         /// <summary>
-        /// Инициализирует Презентер, связывая его с View и Logic
+        /// Инициализирует Презентер, связывая его с View и Logic.
         /// </summary>
-        /// <param name="view">Представление (форма или консоль)</param>
-        /// <param name="logic">Бизнес-логика приложения</param>
+        /// <param name="view">Представление (форма или консоль).</param>
+        /// <param name="logic">Бизнес-логика приложения.</param>
         public MainPresenter(IView view, ILogic logic)
         {
             _view = view;
@@ -29,7 +29,7 @@ namespace Presenter
         }
 
         /// <summary>
-        /// Подписывает методы Презентера на события View и Logic
+        /// Подписывает методы Презентера на события View и Logic.
         /// </summary>
         private void SubscribeToEvents()
         {
@@ -44,16 +44,11 @@ namespace Presenter
             // Подписка на события Logic (результаты работы бизнес-логики)
             _logic.OperationFailed += (error) => _view.ShowError(error);
             _logic.OperationSucceeded += (msg) => _view.ShowMessage(msg);
-            _logic.DataChanged += OnDataChanged; // Автоматическое обновление при изменении данных
-        }
-
-        private void OnDataChanged(List<MemeDto> memes)
-        {
-            _view.DisplayMemes(memes);
+            _logic.DataChanged += UpdateGridFromLogic;
         }
 
         /// <summary>
-        /// Обработчик загрузки View. Инициализирует тестовые данные (если база пуста) и загружает начальный список мемов
+        /// Обработчик загрузки View. Инициализирует тестовые данные (если база пуста) и загружает начальный список мемов.
         /// </summary>
         private void OnLoaded()
         {
@@ -66,11 +61,11 @@ namespace Presenter
             }
 
             _view.DisplayCategories(_logic.GetCategoryNames());
-            _view.DisplayMemes(_logic.GetMemes());
+            UpdateGridFromLogic();
         }
 
         /// <summary>
-        /// Обработчик запроса на добавление мема. Получает данные от View и передает в Logic
+        /// Обработчик запроса на добавление мема. Получает данные от View и передает в Logic.
         /// </summary>
         private void OnAddMeme()
         {
@@ -79,19 +74,17 @@ namespace Presenter
         }
 
         /// <summary>
-        /// Обработчик запроса на обновление мема. Получает данные и ID от View, передает в Logic
+        /// Обработчик запроса на обновление мема. Получает данные и ID от View, передает в Logic.
         /// </summary>
         private void OnUpdateMeme()
         {
             MemeDto updatedMeme = _view.GetInputMemeData();
-
             updatedMeme.Id = _view.GetSelectedMemeId();
-
             _logic.UpdateMeme(updatedMeme);
         }
 
         /// <summary>
-        /// Обработчик запроса на удаление мема. Получает ID от View и передает в Logic
+        /// Обработчик запроса на удаление мема. Получает ID от View и передает в Logic.
         /// </summary>
         private void OnDeleteMeme()
         {
@@ -100,36 +93,46 @@ namespace Presenter
         }
 
         /// <summary>
-        /// Обработчик фильтрации по актуальности. Переключает режим и обновляет сетку
+        /// Обработчик фильтрации по актуальности. Переключает режим и обновляет сетку.
         /// </summary>
         private void OnFilterActual()
         {
             _showingOnlyActual = !_showingOnlyActual;
-            RefreshGrid();
+            UpdateGridFromLogic();
         }
 
         /// <summary>
-        /// Обработчик фильтрации по категории. Выбирает/сбрасывает категорию и обновляет сетку
+        /// Обработчик фильтрации по категории. Выбирает/сбрасывает категорию и обновляет сетку.
         /// </summary>
         private void OnFilterCategory()
         {
             string selected = _view.GetSelectedCategory();
-            if (string.IsNullOrWhiteSpace(selected)) _currentCategory = null;
-            else if (_currentCategory == selected) _currentCategory = null;
-            else _currentCategory = selected;
+            if (string.IsNullOrWhiteSpace(selected))
+                _currentCategory = null;
+            else if (_currentCategory == selected)
+                _currentCategory = null;
+            else
+                _currentCategory = selected;
 
-            RefreshGrid();
+            UpdateGridFromLogic();
         }
 
         /// <summary>
-        /// Запрашивает актуальный список мемов из Logic (с учетом фильтров) и передает его во View
+        /// Запрашивает актуальный список мемов из Logic с учетом фильтров и передает его в RefreshGrid.
         /// </summary>
-        private void RefreshGrid()
+        private void UpdateGridFromLogic()
         {
-            _view.DisplayMemes(_logic.GetMemes(
-               onlyActual: _showingOnlyActual ? true : (bool?)null,
-               category: _currentCategory
-           ));
+            bool? filterActual = _showingOnlyActual ? true : (bool?)null;
+            var memes = _logic.GetMemes(onlyActual: filterActual, category: _currentCategory);
+            RefreshGrid(memes);
+        }
+
+        /// <summary>
+        /// Передает готовый список мемов напрямую во View без дополнительной логики.
+        /// </summary>
+        private void RefreshGrid(List<MemeDto> memes)
+        {
+            _view.DisplayMemes(memes);
         }
     }
 }
