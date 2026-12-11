@@ -1,25 +1,19 @@
-﻿using DataAccessLayer;
+﻿using BuisnessLogic;
+using DataAccessLayer;
 using MemeApp.Model;
-using Microsoft.EntityFrameworkCore;
-using Ninject.Modules;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using MemeApp.WPF;
+using Microsoft.EntityFrameworkCore;
+using Ninject;
+using Ninject.Modules;
+using Presenter;
+using Shared;
 
-namespace BuisnessLogic
+namespace MemeApp.Launcher
 {
-    /// <summary>
-    /// Модуль конфигурации Ninject для внедрения зависимостей.
-    /// Связывает интерфейсы с их конкретными реализациями (принцип D).
-    /// </summary>
-    public class SimpleConfigModule:NinjectModule
+    public class SimpleConfigModule : NinjectModule
     {
         /// <summary>
-        /// Настраивает привязки (Bind) для контекста БД и репозитория
+        /// Настраивает привязки зависимостей в контейнере Ninject для работы контекста БД, репозитория, логики и менеджеров представлений.
         /// </summary>
         public override void Load()
         {
@@ -34,6 +28,9 @@ namespace BuisnessLogic
             Bind<IRepository<Meme>>().To<EntityRepository>().InSingletonScope();
             Bind<ILogic>().To<Logic>().InSingletonScope();
             Bind<ViewManager>().ToSelf().InSingletonScope();
+            Bind<IViewModelHost>().ToMethod(ctx => ctx.Kernel.Get<ViewManager>()).InSingletonScope();
+            Bind<ViewModelManager>().ToSelf().InSingletonScope();
+            Bind<MainViewModel>().ToSelf();
         }
     }
 }

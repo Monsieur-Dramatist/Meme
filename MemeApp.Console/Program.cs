@@ -1,13 +1,10 @@
 ﻿using BuisnessLogic;
-using DataAccessLayer;
-using Ninject;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-
 namespace MemeApp.ConsoleApp
 {
-    internal class Program
+    public class Program
     {
         private readonly ILogic bl;
 
@@ -115,20 +112,6 @@ namespace MemeApp.ConsoleApp
             return categories[index];
         }
 
-        /// <summary>
-        /// Точка входа. Реализует меню из 7 пунктов.
-        /// Для каждой операции вызывает соответствующий метод
-        /// <see cref="Logic"/> и выводит результат.
-        /// </summary>
-        static void Main(string[] args)
-
-        {
-            IKernel ninjectKernel = new StandardKernel(new SimpleConfigModule());
-            ILogic logic = ninjectKernel.Get<ILogic>();
-
-            Program app = new Program(logic); // Передаем логику в конструктор
-            app.Run(); // Запускаем основной цикл
-        }
 
         /// <summary>
         /// Запускает основной цикл работы консольного приложения, инициализирует базу данных мемами, если она пуста

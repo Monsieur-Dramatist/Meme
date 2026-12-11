@@ -12,12 +12,11 @@
   <ItemGroup>
     <ProjectReference Include="..\MemeApp.Console\MemeApp.ConsoleApp.csproj" />
     <ProjectReference Include="..\MemeApp.Model\MemeApp.Model.csproj" />
+    <ProjectReference Include="..\MemeApp.WinForms\MemeApp.WinForms.csproj" />
     <ProjectReference Include="..\MemeApp.WPF\MemeApp.WPF.csproj" />
     <ProjectReference Include="..\Presenter\Presenter.csproj" />
     <ProjectReference Include="..\BuisnessLogic\BuisnessLogic.csproj" />
     <ProjectReference Include="..\Shared\Shared.csproj" />
-    <ProjectReference Include="..\MemeApp.WinForms\MemeApp.WinForms.csproj" />
-    <ProjectReference Include="..\MemeApp.Console\MemeApp.ConsoleApp.csproj" />
   </ItemGroup>
 
   <ItemGroup>

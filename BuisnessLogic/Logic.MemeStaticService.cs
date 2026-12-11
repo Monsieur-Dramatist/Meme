@@ -1,9 +1,6 @@
 ﻿using DataAccessLayer;
 using MemeApp.Model;
 
-
-//проверка проверка
-
 namespace BuisnessLogic
 {
 public partial class Logic

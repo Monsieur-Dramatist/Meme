@@ -13,7 +13,6 @@
   <ItemGroup>
     <ProjectReference Include="..\DataAccessLayer\DataAccessLayer.csproj" />
     <ProjectReference Include="..\MemeApp.Model\MemeApp.Model.csproj" />
-    <ProjectReference Include="..\MemeApp.WPF\MemeApp.WPF.csproj" />
     <ProjectReference Include="..\Shared\Shared.csproj" />
   </ItemGroup>
 

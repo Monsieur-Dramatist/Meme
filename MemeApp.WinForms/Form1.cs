@@ -191,6 +191,53 @@ namespace MemeApp.WinForms
                 }
             }
         }
+        /// <summary>
+        /// Отображает меню представления (не используется в оконном режиме).
+        /// </summary>
+        public void ShowMenu()
+        {
+        }
+
+        /// <summary>
+        /// Отображает переданный список мемов в таблице представления.
+        /// </summary>
+        /// <param name="memes">Список DTO мемов для отображения.</param>
+        public void ShowMemes(List<MemeDto> memes)
+        {
+            DisplayMemes(memes);
+        }
+
+        /// <summary>
+        /// Возвращает или задаёт введённое название мема.
+        /// </summary>
+        public string InputName
+        {
+            get => txtTitle.Text;
+            set => txtTitle.Text = value;
+        }
+
+        /// <summary>
+        /// Возвращает или задаёт выбранную или введённую категорию мема.
+        /// </summary>
+        public string InputCategory
+        {
+            get => txtCategory.Text;
+            set => txtCategory.Text = value;
+        }
+
+        /// <summary>
+        /// Возвращает или задаёт признак актуальности мема.
+        /// </summary>
+        public bool InputIsActual
+        {
+            get => chkActual.Checked;
+            set => chkActual.Checked = value;
+        }
+
+        /// <summary>
+        /// Возвращает идентификатор выбранного в таблице мема или 0, если строка не выбрана.
+        /// </summary>
+        public int InputId => GetSelectedMemeId();
 
     }
 }
