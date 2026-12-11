@@ -50,11 +50,7 @@
                     <Button Content="Добавить" Command="{Binding AddMemeCommand}" Width="95" Margin="0,0,8,8" Padding="6"/>
                     <Button Content="Обновить" Command="{Binding UpdateMemeCommand}" Width="95" Margin="0,0,8,8" Padding="6"/>
                     <Button Content="Удалить" Command="{Binding DeleteMemeCommand}" Width="95" Margin="0,0,8,8" Padding="6"/>
-                    <WrapPanel>
-                        <Button Content="Добавить" Command="{Binding AddMemeCommand}" Width="95" Margin="0,0,8,8" Padding="6"/>
-                        <Button Content="Обновить" Command="{Binding UpdateMemeCommand}" Width="95" Margin="0,0,8,8" Padding="6"/>
-                        <Button Content="Удалить" Command="{Binding DeleteMemeCommand}" Width="95" Margin="0,0,8,8" Padding="6"/>
-                    </WrapPanel>
+                    <WrapPanel/>
 
                     <TextBlock Text="{Binding StatusMessage}"
                            Foreground="#B00020"
