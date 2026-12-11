@@ -6,6 +6,7 @@ using Ninject;
 using Presenter;
 using Shared;
 using System;
+using System.Linq;
 
 namespace MemeApp.Launcher
 {
@@ -39,7 +40,17 @@ namespace MemeApp.Launcher
             {
                 System.Windows.Forms.Application.EnableVisualStyles();
                 System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(false);
+
                 var form = new Form1();
+                IAppModel? appModel = kernel.GetBindings(typeof(IAppModel)).Any()
+                    ? kernel.Get<IAppModel>()
+                    : logic as IAppModel;
+
+                if (appModel != null)
+                {
+                    _ = new MainPresenter(form, appModel);
+                }
+
                 System.Windows.Forms.Application.Run(form);
             }
             else if (choice == "3")
@@ -47,11 +58,8 @@ namespace MemeApp.Launcher
                 var viewManager = kernel.Get<ViewManager>();
                 viewManager.Register<MainViewModel, MainWindow>();
 
-                var viewModelManager = kernel.Get<ViewModelManager>();
                 var mainViewModel = kernel.Get<MainViewModel>();
-                mainViewModel.Initialize();
-
-                viewModelManager.ShowViewModel(mainViewModel);
+                viewManager.Run(mainViewModel);
             }
         }
     }
