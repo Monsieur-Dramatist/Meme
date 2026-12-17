@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Windows.Input;
 
 namespace Presenter
@@ -11,7 +12,8 @@ namespace Presenter
         private string _name = string.Empty;
         private string _category = string.Empty;
         private bool _isActual;
-        private bool? _dialogResult;
+
+        public event Action<bool>? RequestClose;
 
         /// <summary>Название мема.</summary>
         public string Name
@@ -34,13 +36,6 @@ namespace Presenter
             set => SetProperty(ref _isActual, value);
         }
 
-        /// <summary>Результат диалога для закрытия окна через XAML.</summary>
-        public bool? DialogResult
-        {
-            get => _dialogResult;
-            private set => SetProperty(ref _dialogResult, value);
-        }
-
         /// <summary>Список доступных категорий.</summary>
         public List<string> Categories { get; }
 
@@ -54,8 +49,8 @@ namespace Presenter
         public MemeDialogViewModel(List<string> categories)
         {
             Categories = categories;
-            ConfirmCommand = new RelayCommand(() => DialogResult = true);
-            CancelCommand = new RelayCommand(() => DialogResult = false);
+            ConfirmCommand = new RelayCommand(() => RequestClose?.Invoke(true));
+            CancelCommand = new RelayCommand(() => RequestClose?.Invoke(false));
         }
     }
 }

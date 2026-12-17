@@ -42,9 +42,7 @@ namespace MemeApp.Launcher
                 System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(false);
 
                 var form = new Form1();
-                IAppModel? appModel = kernel.GetBindings(typeof(IAppModel)).Any()
-                    ? kernel.Get<IAppModel>()
-                    : logic as IAppModel;
+                IAppModel? appModel = kernel.TryGet<IAppModel>() ?? logic as IAppModel;
 
                 if (appModel != null)
                 {
@@ -61,12 +59,17 @@ namespace MemeApp.Launcher
 
                 mainViewModel.SetDialogHandler(dialogVm =>
                 {
-                    viewManager.Register(dialogVm, () => new MemeDialogWindow());
+                    viewManager.Register(dialogVm, () =>
+                    {
+                        var dialogWindow = new MemeDialogWindow();
+                        dialogVm.RequestClose += result =>
+                        {
+                            dialogWindow.DialogResult = result;
+                        };
+                        return dialogWindow;
+                    });
                     return viewModelManager.ShowDialogViewModel(dialogVm);
                 });
-
-                viewManager.Register(mainViewModel, () => new MainWindow());
-                viewModelManager.RunViewModel(mainViewModel);
             }
         }
     }
