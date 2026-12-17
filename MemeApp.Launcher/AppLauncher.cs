@@ -26,7 +26,7 @@ namespace MemeApp.Launcher
             Console.WriteLine("1. Консоль");
             Console.WriteLine("2. Windows Forms");
             Console.WriteLine("3. WPF");
-            string? choice = Console.ReadLine();
+            string? choice = Console.ReadLine()?.Trim();
 
             IKernel kernel = new StandardKernel(new SimpleConfigModule());
             ILogic logic = kernel.Get<ILogic>();
@@ -64,12 +64,22 @@ namespace MemeApp.Launcher
                         var dialogWindow = new MemeDialogWindow();
                         dialogVm.RequestClose += result =>
                         {
-                            dialogWindow.DialogResult = result;
+                            if (dialogWindow.IsLoaded && System.Windows.Interop.ComponentDispatcher.IsThreadModal)
+                            {
+                                dialogWindow.DialogResult = result;
+                            }
+                            else
+                            {
+                                dialogWindow.Close();
+                            }
                         };
                         return dialogWindow;
                     });
                     return viewModelManager.ShowDialogViewModel(dialogVm);
                 });
+
+                viewManager.Register(mainViewModel, () => new MainWindow());
+                viewModelManager.RunViewModel(mainViewModel);
             }
         }
     }
