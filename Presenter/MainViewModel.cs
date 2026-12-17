@@ -1,16 +1,19 @@
-﻿using System.Collections.Generic;
+﻿using BuisnessLogic;
+using MemeApp.Model;
+using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Security.Policy;
 using System.Windows.Input;
-using BuisnessLogic;
-using MemeApp.Model;
 
 namespace Presenter
 {
     public class MainViewModel : BaseViewModel
     {
         private readonly ILogic _logic;
+        private Func<MemeDialogViewModel, bool?>? _openDialog;
 
         private bool _showingOnlyActual;
         private string? _activeCategoryFilter;
@@ -88,20 +91,18 @@ namespace Presenter
         }
 
         public ICommand AddMemeCommand { get; }
+        public ICommand OpenAddDialogCommand { get; }
         public ICommand UpdateMemeCommand { get; }
         public ICommand DeleteMemeCommand { get; }
         public ICommand FilterActualCommand { get; }
         public ICommand FilterCategoryCommand { get; }
 
-        /// <summary>
-        /// Инициализирует модель представления, связывает команды с действиями и загружает начальные данные.
-        /// </summary>
-        /// <param name="logic">Сервис бизнес-логики приложения.</param>
         public MainViewModel(ILogic logic)
         {
             _logic = logic;
 
             AddMemeCommand = new RelayCommand(AddMeme);
+            OpenAddDialogCommand = new RelayCommand(OpenAddDialog);
             UpdateMemeCommand = new RelayCommand(UpdateMeme);
             DeleteMemeCommand = new RelayCommand(DeleteMeme);
             FilterActualCommand = new RelayCommand(FilterActual);
@@ -110,18 +111,18 @@ namespace Presenter
             Initialize();
         }
 
-        /// <summary>
-        /// Загружает список категорий и обновляет коллекцию мемов.
-        /// </summary>
+        /// <summary>Подключает обработчик открытия диалогового окна.</summary>
+        public void SetDialogHandler(Func<MemeDialogViewModel, bool?> openDialog)
+        {
+            _openDialog = openDialog;
+        }
+
         public void Initialize()
         {
             Categories = _logic.GetCategoryNames();
             RefreshMemes();
         }
 
-        /// <summary>
-        /// Запрашивает актуальный список мемов с учётом активных фильтров и обновляет коллекцию <see cref="Memes"/>.
-        /// </summary>
         private void RefreshMemes()
         {
             bool? onlyActual = _showingOnlyActual ? true : null;
@@ -129,9 +130,26 @@ namespace Presenter
             Memes = new BindingList<MemeDto>(items);
         }
 
-        /// <summary>
-        /// Добавляет новый мем по введённым полям или записывает текст ошибки в <see cref="StatusMessage"/>.
-        /// </summary>
+        private void OpenAddDialog()
+        {
+            if (_openDialog == null)
+                return;
+
+            var dialogVm = new MemeDialogViewModel(Categories);
+            if (_openDialog(dialogVm) == true)
+            {
+                if (_logic.AddMeme(dialogVm.Name, dialogVm.Category, dialogVm.IsActual, out string error))
+                {
+                    StatusMessage = string.Empty;
+                    RefreshMemes();
+                }
+                else
+                {
+                    StatusMessage = error;
+                }
+            }
+        }
+
         private void AddMeme()
         {
             if (_logic.AddMeme(InputName, InputCategory, InputIsActual, out string error))
@@ -146,9 +164,6 @@ namespace Presenter
             }
         }
 
-        /// <summary>
-        /// Обновляет выбранный мем по текущим значениям полей ввода и сохраняет выделение элемента.
-        /// </summary>
         private void UpdateMeme()
         {
             if (SelectedMeme == null)
@@ -170,9 +185,6 @@ namespace Presenter
             }
         }
 
-        /// <summary>
-        /// Удаляет выбранный мем и при успехе обновляет список и очищает поля ввода.
-        /// </summary>
         private void DeleteMeme()
         {
             if (SelectedMeme == null)
@@ -193,18 +205,12 @@ namespace Presenter
             }
         }
 
-        /// <summary>
-        /// Переключает фильтр отображения только актуальных мемов и обновляет список.
-        /// </summary>
         private void FilterActual()
         {
             _showingOnlyActual = !_showingOnlyActual;
             RefreshMemes();
         }
 
-        /// <summary>
-        /// Включает, переключает или сбрасывает фильтр по выбранной категории и обновляет список.
-        /// </summary>
         private void FilterCategory()
         {
             if (string.IsNullOrWhiteSpace(SelectedCategory))
@@ -223,9 +229,6 @@ namespace Presenter
             RefreshMemes();
         }
 
-        /// <summary>
-        /// Сбрасывает поля ввода, выбранный элемент и путь к изображению.
-        /// </summary>
         private void ClearInputs()
         {
             InputName = string.Empty;
@@ -235,11 +238,6 @@ namespace Presenter
             SelectedMemeImagePath = null;
         }
 
-        /// <summary>
-        /// Ищет файл изображения мема по названию в каталоге <c>Images</c> относительно базовой директории приложения.
-        /// </summary>
-        /// <param name="memeName">Название мема.</param>
-        /// <returns>Полный путь к найденному файлу изображения или <see langword="null"/>, если файл не найден.</returns>
         private static string? ResolveImagePath(string memeName)
         {
             if (string.IsNullOrWhiteSpace(memeName))

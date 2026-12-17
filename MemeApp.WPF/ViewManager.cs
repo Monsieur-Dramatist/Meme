@@ -7,51 +7,48 @@ namespace MemeApp.WPF
 {
     public class ViewManager : IViewModelHost
     {
-        private readonly Dictionary<Type, Func<IViewModel, Window>> _factories = new();
+        private readonly Dictionary<IViewModel, Func<Window>> _windowFactories = new();
 
-        /// <summary>
-        /// Регистрирует фабрику создания окна для указанного типа ViewModel с назначением контекста данных.
-        /// </summary>
-        public void Register<TViewModel, TWindow>()
-            where TViewModel : class, IViewModel
-            where TWindow : Window, new()
+        public void Register(IViewModel viewModel, Func<Window> windowFactory)
         {
-            _factories[typeof(TViewModel)] = vm => new TWindow { DataContext = vm };
+            if (viewModel == null)
+                throw new ArgumentNullException(nameof(viewModel));
+            if (windowFactory == null)
+                throw new ArgumentNullException(nameof(windowFactory));
+
+            _windowFactories[viewModel] = windowFactory;
         }
 
-        /// <summary>
-        /// Создаёт и открывает немодальное окно для переданной ViewModel.
-        /// </summary>
-        public void Show<TViewModel>(TViewModel viewModel) where TViewModel : class, IViewModel
+        public void Show(IViewModel viewModel)
         {
-            if (!_factories.TryGetValue(typeof(TViewModel), out var createWindow))
-                throw new InvalidOperationException($"Окно для {typeof(TViewModel).Name} не зарегистрировано.");
-
-            createWindow(viewModel).Show();
+            var window = CreateConfiguredWindow(viewModel);
+            window.Show();
         }
 
-        /// <summary>
-        /// Создаёт и открывает модальное окно для переданной ViewModel.
-        /// </summary>
-        public bool? ShowDialog<TViewModel>(TViewModel viewModel) where TViewModel : class, IViewModel
+        public bool? ShowDialog(IViewModel viewModel)
         {
-            if (!_factories.TryGetValue(typeof(TViewModel), out var createWindow))
-                throw new InvalidOperationException($"Окно для {typeof(TViewModel).Name} не зарегистрировано.");
-
-            return createWindow(viewModel).ShowDialog();
+            var window = CreateConfiguredWindow(viewModel);
+            return window.ShowDialog();
         }
 
-        /// <summary>
-        /// Создаёт окно для переданной ViewModel и запускает главный цикл сообщений WPF до закрытия окна.
-        /// </summary>
-        public int Run<TViewModel>(TViewModel viewModel) where TViewModel : class, IViewModel
+        public int Run(IViewModel viewModel)
         {
-            if (!_factories.TryGetValue(typeof(TViewModel), out var createWindow))
-                throw new InvalidOperationException($"Окно для {typeof(TViewModel).Name} не зарегистрировано.");
-
-            var window = createWindow(viewModel);
+            var window = CreateConfiguredWindow(viewModel);
             var app = System.Windows.Application.Current ?? new System.Windows.Application();
             return app.Run(window);
+        }
+
+        private Window CreateConfiguredWindow(IViewModel viewModel)
+        {
+            if (viewModel == null)
+                throw new ArgumentNullException(nameof(viewModel));
+
+            if (!_windowFactories.TryGetValue(viewModel, out var factory))
+                throw new InvalidOperationException("Окно для указанной ViewModel не зарегистрировано.");
+
+            var window = factory();
+            window.DataContext = viewModel;
+            return window;
         }
     }
 }

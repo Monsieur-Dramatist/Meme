@@ -55,11 +55,18 @@ namespace MemeApp.Launcher
             }
             else if (choice == "3")
             {
+                var viewModelManager = kernel.Get<ViewModelManager>();
                 var viewManager = kernel.Get<ViewManager>();
-                viewManager.Register<MainViewModel, MainWindow>();
-
                 var mainViewModel = kernel.Get<MainViewModel>();
-                viewManager.Run(mainViewModel);
+
+                mainViewModel.SetDialogHandler(dialogVm =>
+                {
+                    viewManager.Register(dialogVm, () => new MemeDialogWindow());
+                    return viewModelManager.ShowDialogViewModel(dialogVm);
+                });
+
+                viewManager.Register(mainViewModel, () => new MainWindow());
+                viewModelManager.RunViewModel(mainViewModel);
             }
         }
     }
